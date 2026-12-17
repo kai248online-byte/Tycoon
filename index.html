@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1020">
+<title>Business Empire — Tycoon</title>
+<style>
+:root{
+ --bg:#0b1020;--panel:#111a2e;--panel2:#16223a;--line:#263550;--text:#edf3ff;
+ --muted:#91a1bb;--accent:#70a5ff;--accent2:#8b7cff;--green:#55d6a0;
+ --red:#ff7788;--gold:#f3c76b;--shadow:0 18px 45px rgba(0,0,0,.24);
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 15% -10%,#1b2c50 0,transparent 36%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}
+.app{min-height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr)}
+.sidebar{position:sticky;top:0;height:100vh;padding:25px 17px;background:rgba(9,15,29,.88);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:5;backdrop-filter:blur(16px)}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 9px 28px}
+.brand-mark{width:39px;height:39px;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#081226;font-weight:900;font-size:19px;box-shadow:0 8px 24px #527ee755}
+.brand strong{display:block;font-size:15px;letter-spacing:.04em}.brand small{color:var(--muted);font-size:11px}
+.nav-label{color:#667895;text-transform:uppercase;letter-spacing:.13em;font-size:10px;font-weight:800;padding:12px 12px 8px}
+.nav{display:grid;gap:5px}
+.nav button{border:0;background:transparent;color:#aab8cf;text-align:left;padding:11px 12px;border-radius:10px;display:flex;align-items:center;gap:12px;transition:.18s}
+.nav button:hover{background:#18243b;color:white}.nav button.active{background:linear-gradient(90deg,#294775,#202b4a);color:white;box-shadow:inset 3px 0 var(--accent)}
+.nav .ico{width:19px;text-align:center;color:#9bbcff;font-size:15px}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--line);padding:17px 9px 2px;color:var(--muted);font-size:11px}
+.save-state{display:flex;align-items:center;gap:8px;margin-bottom:8px}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px #55d6a077}
+main{min-width:0;padding:27px clamp(17px,3vw,42px) 55px;max-width:1600px;width:100%;margin:auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:26px}
+.eyebrow{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.14em;font-weight:800}
+h1{font-size:clamp(23px,3vw,31px);letter-spacing:-.04em;margin:3px 0 0}
+.top-actions{display:flex;gap:9px;align-items:center}
+.company-pill{background:#15213a;border:1px solid var(--line);padding:9px 13px;border-radius:11px;color:#cbd8ef;font-size:12px}
+.btn{border:1px solid var(--line);background:#192640;color:#e8efff;padding:10px 14px;border-radius:10px;font-weight:700;font-size:12px;transition:.18s}
+.btn:hover{transform:translateY(-1px);border-color:#5574a6;background:#203253}
+.btn.primary{background:linear-gradient(135deg,#6fa4ff,#7c83ff);border:0;color:#071329;box-shadow:0 7px 20px #557ee733}
+.btn.green{background:#173c36;border-color:#286b58;color:#8ef0c2}.btn.danger{color:#ff9eaa;background:#3a202b;border-color:#653343}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+.mobile-head{display:none}
+.page{display:none;animation:fade .22s ease}.page.active{display:block}@keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+.grid{display:grid;gap:15px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:17px}
+.card{background:linear-gradient(145deg,rgba(20,31,53,.97),rgba(15,24,42,.97));border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);min-width:0}
+.stat-card{position:relative;overflow:hidden}.stat-card:after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;background:var(--glow,#5e91ff);opacity:.08;right:-25px;top:-35px;filter:blur(2px)}
+.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;font-weight:700}
+.stat-icon{width:29px;height:29px;border-radius:9px;background:#213451;color:#9dc0ff;display:grid;place-items:center;font-size:14px}
+.stat-value{font-size:clamp(20px,2.4vw,27px);font-weight:850;letter-spacing:-.04em;margin:10px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat-foot{font-size:11px;color:var(--muted)}.positive{color:var(--green)!important}.negative{color:var(--red)!important}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:25px 0 12px}
+.section-head h2{font-size:16px;margin:0;letter-spacing:-.02em}.section-head p{margin:3px 0 0;color:var(--muted);font-size:11px}
+.two-col{grid-template-columns:minmax(0,1.45fr) minmax(270px,.85fr)}
+.three-col{grid-template-columns:repeat(3,minmax(0,1fr))}
+.panel-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.panel-title h3{margin:0;font-size:14px}.panel-title span{font-size:11px;color:var(--muted)}
+.chart-wrap{height:190px;position:relative}.chart-wrap canvas{width:100%;height:100%}
+.activity{display:grid;gap:0}.activity-item{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid #22314a}.activity-item:last-child{border:0}
+.activity-mark{width:28px;height:28px;flex:none;border-radius:9px;background:#213653;color:#a9c8ff;display:grid;place-items:center;font-size:11px}
+.activity-item strong{display:block;font-size:11px}.activity-item small{color:var(--muted);font-size:10px}
+.progress{height:7px;border-radius:20px;background:#25334b;overflow:hidden}.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:20px;transition:width .3s}
+.progress-row{display:flex;justify-content:space-between;font-size:11px;margin:13px 0 7px;color:#c7d4e9}.muted{color:var(--muted)}
+.product-list,.item-list{display:grid;gap:10px}
+.product-row,.list-row{display:flex;align-items:center;gap:13px;padding:13px;border:1px solid #273650;border-radius:12px;background:#121e33}
+.product-art{width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,#263f65,#202747);display:grid;place-items:center;color:#a9c9ff;font-weight:900;flex:none}
+.row-main{flex:1;min-width:0}.row-main strong{font-size:12px;display:block}.row-main small{color:var(--muted);font-size:10px}
+.row-end{text-align:right;white-space:nowrap}.row-end strong{display:block;font-size:12px}.row-end small{font-size:10px;color:var(--muted)}
+.tag{display:inline-flex;padding:4px 7px;border-radius:6px;background:#20334f;color:#a9c8ff;font-size:9px;font-weight:800;letter-spacing:.04em}
+.tag.good{background:#173c35;color:#7fe3b5}.tag.warn{background:#493b25;color:#f1ce81}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed #34435d;border-radius:12px;font-size:12px}
+.notice{padding:12px 14px;border:1px solid #38517b;background:#172946;border-radius:11px;color:#bcd3fa;font-size:11px;margin-bottom:14px}
+.input{background:#0d1729;color:var(--text);border:1px solid #33445f;border-radius:9px;padding:10px 11px;min-width:0;width:100%;outline:none}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #70a5ff18}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+label{display:block;color:var(--muted);font-size:10px;font-weight:700;margin-bottom:6px}
+.table{width:100%;border-collapse:collapse;font-size:11px}.table th{text-align:left;color:var(--muted);font-weight:700;padding:10px;border-bottom:1px solid var(--line)}.table td{padding:12px 10px;border-bottom:1px solid #22314a}.table tr:last-child td{border:0}
+.table-wrap{overflow-x:auto}
+.big-number{font-size:31px;font-weight:850;letter-spacing:-.05em}
+.mission{padding:14px;border:1px solid #2b3b56;border-radius:12px;background:#121e33;margin-bottom:10px}
+.mission-top{display:flex;justify-content:space-between;gap:10px}.mission strong{font-size:12px}.mission p{font-size:10px;color:var(--muted);margin:5px 0 11px}
+.toast-wrap{position:fixed;right:20px;bottom:20px;display:grid;gap:8px;z-index:30;pointer-events:none}
+.toast{background:#1b2b45;border:1px solid #405b83;color:#edf4ff;padding:12px 16px;border-radius:11px;box-shadow:var(--shadow);font-size:12px;animation:fade .2s ease;max-width:310px}
+.modal-backdrop{position:fixed;inset:0;background:#030711bb;display:none;place-items:center;padding:18px;z-index:20}
+.modal-backdrop.open{display:grid}.modal{width:min(440px,100%);background:#142039;border:1px solid #3a4d6c;border-radius:17px;padding:21px;box-shadow:0 25px 80px #0009}
+.modal h3{margin:0 0 6px}.modal p{color:var(--muted);font-size:12px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.bottom-nav{display:none}
+@media(max-width:1050px){.app{grid-template-columns:215px 1fr}.stats{grid-template-columns:repeat(2,1fr)}.two-col{grid-template-columns:1fr}}
+@media(max-width:700px){
+ .app{display:block;padding-bottom:75px}.sidebar{display:none}main{padding:19px 14px 35px}
+ .topbar{align-items:flex-start;margin-bottom:20px}.top-actions .company-pill{display:none}
+ .mobile-head{display:block;color:var(--muted);font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+ h1{font-size:24px}.top-actions{gap:6px}.top-actions .btn{padding:9px 10px}
+ .stats{gap:9px}.card{padding:14px;border-radius:13px}.stat-value{font-size:21px}.stat-card{padding:13px}.stat-foot{font-size:9px}
+ .three-col{grid-template-columns:1fr}.section-head{margin-top:20px}
+ .bottom-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#0b1425f2;border-top:1px solid var(--line);z-index:10;justify-content:space-around;padding:7px 4px calc(7px + env(safe-area-inset-bottom));backdrop-filter:blur(16px)}
+ .bottom-nav button{background:none;border:0;color:#8fa1bd;font-size:9px;display:grid;gap:3px;justify-items:center;min-width:48px;padding:4px}
+ .bottom-nav button span:first-child{font-size:17px}.bottom-nav button.active{color:#9fc1ff}
+ .product-row,.list-row{padding:10px;gap:9px}.product-art{width:36px;height:36px}
+ .row-end .btn{padding:8px 9px}.form-row{grid-template-columns:1fr}
+ .chart-wrap{height:160px}.table{min-width:500px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="brand-mark">B</div><div><strong>BUSINESS EMPIRE</strong><small>TYCOON SIMULATOR</small></div></div>
+ <div class="nav-label">Unternehmen</div>
+ <nav class="nav" id="sideNav">
+  <button class="active" data-page="dashboard"><span class="ico">▦</span>Übersicht</button>
+  <button data-page="company"><span class="ico">▤</span>Unternehmen</button>
+  <button data-page="products"><span class="ico">◇</span>Produkte & Verkauf</button>
+  <button data-page="staff"><span class="ico">♙</span>Mitarbeiter</button>
+  <button data-page="research"><span class="ico">⌁</span>Forschung</button>
+  <button data-page="upgrades"><span class="ico">↗</span>Ausbau</button>
+  <div class="nav-label">Fortschritt</div>
+  <button data-page="missions"><span class="ico">◎</span>Aufgaben</button>
+  <button data-page="finance"><span class="ico">▥</span>Finanzen</button>
+ </nav>
+ <div class="sidebar-bottom"><div class="save-state"><span class="dot"></span><span>Spielstand lokal gespeichert</span></div><div>Version 1.0 · Einzelspieler</div></div>
+</aside>
+<main>
+ <div class="topbar">
+  <div><div class="mobile-head">Business Empire / Tycoon</div><div class="eyebrow" id="eyebrow">Unternehmenszentrale</div><h1 id="pageTitle">Übersicht</h1></div>
+  <div class="top-actions"><div class="company-pill" id="topCompany">Nova Industries</div><button class="btn" id="saveBtn">Speichern</button></div>
+ </div>
+
+ <section class="page active" id="page-dashboard">
+  <div class="grid stats">
+   <div class="card stat-card"><div class="stat-top"><span>Kontostand</span><span class="stat-icon">€</span></div><div class="stat-value" id="cashStat">€ 0</div><div class="stat-foot" id="cashFoot">Dein verfügbares Kapital</div></div>
+   <div class="card stat-card"><div class="stat-top"><span>Stundenumsatz</span><span class="stat-icon">↗</span></div><div class="stat-value" id="incomeStat">€ 0</div><div class="stat-foot">Geschätzter Umsatz pro Spieltag</div></div>
+   <div class="card stat-card"><div class="stat-top"><span>Unternehmenswert</span><span class="stat-icon">◇</span></div><div class="stat-value" id="valueStat">€ 0</div><div class="stat-foot">Kapital plus Unternehmensstärke</div></div>
+   <div class="card stat-card"><div class="stat-top"><span>Reputation</span><span class="stat-icon">★</span></div><div class="stat-value" id="repStat">0</div><div class="stat-foot">Vertrauen deiner Kunden</div></div>
+  </div>
+  <div class="grid two-col">
+   <div class="card">
+    <div class="panel-title"><div><h3>Unternehmensentwicklung</h3><span>Dein Kontostand im Zeitverlauf</span></div><span class="tag good">LIVE</span></div>
+    <div class="chart-wrap"><canvas id="cashChart"></canvas></div>
+   </div>
+   <div class="card">
+    <div class="panel-title"><h3>Unternehmensprofil</h3><span id="levelLabel">Level 1</span></div>
+    <div class="big-number" id="dashLevel">Level 1</div><div class="muted" style="font-size:11px">Unternehmer-Level</div>
+    <div class="progress-row"><span>Erfahrung bis zum nächsten Level</span><strong id="xpText">0 / 100 XP</strong></div><div class="progress"><span id="xpBar" style="width:0%"></span></div>
+    <div class="progress-row"><span>Marktanteil</span><strong id="marketText">1.0%</strong></div><div class="progress"><span id="marketBar" style="width:1%"></span></div>
+    <div class="section-head"><h2>Aktuelle Strategie</h2></div>
+    <p id="strategyText" class="muted" style="font-size:11px;margin:0">Baue dein erstes Produkt und gewinne Kunden.</p>
+   </div>
+  </div>
+  <div class="section-head"><div><h2>Geschäftsaktivität</h2><p>Die letzten Ereignisse in deinem Unternehmen</p></div><button class="btn" onclick="advanceDay()">Nächsten Tag starten</button></div>
+  <div class="grid two-col">
+   <div class="card"><div class="panel-title"><h3>Aktivitäten</h3><span id="dayLabel">Tag 1</span></div><div class="activity" id="activityList"></div></div>
+   <div class="card"><div class="panel-title"><h3>Tagesbericht</h3><span>Automatisch</span></div><div id="reportBox" class="muted" style="font-size:12px;line-height:1.8">Dein Unternehmen steht am Anfang. Starte deinen ersten Tag, sobald du bereit bist.</div><div class="actions"><button class="btn primary" onclick="go('products')">Produkte entwickeln</button><button class="btn" onclick="go('missions')">Aufgaben ansehen</button></div></div>
+  </div>
+ </section>
+
+ <section class="page" id="page-company">
+  <div class="notice">Dein Unternehmen ist das Fundament deines Imperiums. Investiere Gewinne in Wachstum, aber behalte deine laufenden Kosten im Blick.</div>
+  <div class="grid two-col">
+   <div class="card"><div class="panel-title"><h3>Unternehmensdaten</h3><span class="tag">PROFIL</span></div>
+    <label for="companyName">Firmenname</label><input class="input" id="companyName" maxlength="28" value="Nova Industries">
+    <div class="form-row"><div><label>Branche</label><select class="input" id="industry"><option value="tech">Technologie</option><option value="retail">Einzelhandel</option><option value="media">Medien & Unterhaltung</option><option value="green">Nachhaltigkeit</option></select></div><div><label>Standort</label><select class="input" id="location"><option value="garage">Kleines Büro</option><option value="city">Innenstadt</option><option value="campus">Business-Campus</option></select></div></div>
+    <button class="btn primary" onclick="updateCompany()">Änderungen übernehmen</button>
+   </div>
+   <div class="card"><div class="panel-title"><h3>Unternehmenskennzahlen</h3><span>Übersicht</span></div><div id="companyMetrics"></div></div>
+  </div>
+  <div class="section-head"><div><h2>Standortentwicklung</h2><p>Ein besserer Standort bringt mehr Kunden und Prestige.</p></div></div>
+  <div class="grid three-col" id="locations"></div>
+ </section>
+
+ <section class="page" id="page-products">
+  <div class="notice">Entwickle Produkte, lege Preise fest und skaliere deine Verkäufe. Jedes Produkt erzeugt pro Tag Einnahmen, verursacht aber auch Produktionskosten.</div>
+  <div class="grid two-col">
+   <div class="card"><div class="panel-title"><h3>Produktportfolio</h3><span id="productCount">0 Produkte</span></div><div class="product-list" id="productList"></div></div>
+   <div class="card"><div class="panel-title"><h3>Neues Produkt entwickeln</h3><span class="tag">PRODUKTENTWICKLUNG</span></div>
+    <label for="productType">Produktkategorie</label><select class="input" id="productType"></select>
+    <div class="form-row"><div><label for="productName">Produktname</label><input class="input" id="productName" maxlength="24" placeholder="z. B. Nova One"></div><div><label for="productPrice">Verkaufspreis (€)</label><input class="input" id="productPrice" type="number" min="5" max="5000" value="49"></div></div>
+    <div class="progress-row"><span>Entwicklungskosten</span><strong id="devCost">€ 250</strong></div>
+    <p class="muted" id="productDescription" style="font-size:11px">Wähle eine Kategorie, um Details zu sehen.</p>
+    <button class="btn primary" style="width:100%" onclick="createProduct()">Produkt entwickeln</button>
+   </div>
+  </div>
+  <div class="section-head"><div><h2>Marktübersicht</h2><p>Die Nachfrage verändert sich mit deiner Reputation und Forschung.</p></div></div>
+  <div class="grid three-col" id="marketCards"></div>
+ </section>
+
+ <section class="page" id="page-staff">
+  <div class="grid stats">
+   <div class="card stat-card"><div class="stat-top"><span>Teamgröße</span><span class="stat-icon">♙</span></div><div class="stat-value" id="staffCount">0</div><div class="stat-foot">Aktive Mitarbeiter</div></div>
+   <div class="card stat-card"><div class="stat-top"><span>Personalkosten</span><span class="stat-icon">€</span></div><div class="stat-value" id="staffCost">€ 0</div><div class="stat-foot">Pro Spieltag</div></div>
+   <div class="card stat-card"><div class="stat-top"><span>Produktivität</span><span class="stat-icon">↗</span></div><div class="stat-value" id="productivity">100%</div><div class="stat-foot">Team-Effizienz</div></div>
+   <div class="card stat-card"><div class="stat-top"><span>Teamzufriedenheit</span><span class="stat-icon">+</span></div><div class="stat-value" id="happiness">80%</div><div class="stat-foot">Beeinflusst die Leistung</div></div>
+  </div>
+  <div class="grid two-col">
+   <div class="card"><div class="panel-title"><h3>Dein Team</h3><span>Personalverwaltung</span></div><div id="staffList"></div></div>
+   <div class="card"><div class="panel-title"><h3>Neue Mitarbeiter</h3><span>Recruiting</span></div><div id="hireList"></div></div>
+  </div>
+ </section>
+
+ <section class="page" id="page-research">
+  <div class="notice">Forschung schaltet dauerhafte Vorteile frei. Jede Technologie kann einmal erforscht werden und verbessert deine gesamte Firma.</div>
+  <div class="grid three-col" id="researchList"></div>
+ </section>
+
+ <section class="page" id="page-upgrades">
+  <div class="notice">Investiere in deine Infrastruktur. Ausbauten erhöhen Effizienz, Nachfrage oder Kapazität und wirken sich auf dein gesamtes Unternehmen aus.</div>
+  <div class="grid three-col" id="upgradeList"></div>
+ </section>
+
+ <section class="page" id="page-missions">
+  <div class="grid stats">
+   <div class="card stat-card"><div class="stat-top"><span>Erledigte Aufgaben</span><span class="stat-icon">✓</span></div><div class="stat-value" id="missionDone">0</div><div class="stat-foot">Erfolge insgesamt</div></div>
+   <div class="card stat-card"><div class="stat-top"><span>Verdiente Belohnungen</span><span class="stat-icon">€</span></div><div class="stat-value" id="missionRewards">€ 0</div><div class="stat-foot">Aus Aufgaben</div></div>
+   <div class="card stat-card"><div class="stat-top"><span>Unternehmer-Level</span><span class="stat-icon">↑</span></div><div class="stat-value" id="missionLevel">1</div><div class="stat-foot">Dein Fortschritt</div></div>
+   <div class="card stat-card"><div class="stat-top"><span>Spieltage</span><span class="stat-icon">◷</span></div><div class="stat-value" id="missionDays">1</div><div class="stat-foot">Seit der Gründung</div></div>
+  </div>
+  <div class="section-head"><div><h2>Meilensteine</h2><p>Erreiche Ziele und sichere dir zusätzliche Belohnungen.</p></div></div><div id="missionList"></div>
+ </section>
+
+ <section class="page" id="page-finance">
+  <div class="grid stats">
+   <div class="card stat-card"><div class="stat-top"><span>Gesamtumsatz</span><span class="stat-icon">↗</span></div><div class="stat-value" id="totalRevenue">€ 0</div><div class="stat-foot">Seit der Gründung</div></div>
+   <div class="card stat-card"><div class="stat-top"><span>Gesamtausgaben</span><span class="stat-icon">↘</span></div><div class="stat-value" id="totalExpenses">€ 0</div><div class="stat-foot">Seit der Gründung</div></div>
+   <div class="card stat-card"><div class="stat-top"><span>Nettogewinn</span><span class="stat-icon">€</span></div><div class="stat-value" id="netProfit">€ 0</div><div class="stat-foot">Umsatz minus Ausgaben</div></div>
+   <div class="card stat-card"><div class="stat-top"><span>Letzter Tagesgewinn</span><span class="stat-icon">◷</span></div><div class="stat-value" id="lastProfit">€ 0</div><div class="stat-foot">Letzter abgeschlossener Tag</div></div>
+  </div>
+  <div class="grid two-col">
+   <div class="card"><div class="panel-title"><h3>Finanzübersicht</h3><span>Alle Werte in Euro</span></div><div class="table-wrap"><table class="table"><tbody id="financeTable"></tbody></table></div></div>
+   <div class="card"><div class="panel-title"><h3>Unternehmensstrategie</h3><span>Management</span></div><p class="muted" style="font-size:11px">Du kannst einen Tag jederzeit abschließen. Verkäufe, Löhne, Miete und Betriebskosten werden dann berechnet. Mit mehr Produkten und einem stärkeren Team steigen deine Möglichkeiten – achte aber auf deine Liquidität.</p><div class="actions"><button class="btn primary" onclick="advanceDay()">Tag abschließen</button><button class="btn" onclick="exportSave()">Spielstand exportieren</button><button class="btn" onclick="document.getElementById('importFile').click()">Spielstand importieren</button><input id="importFile" type="file" accept=".json,application/json" hidden onchange="importSave(event)"></div><div style="margin-top:18px"><button class="btn danger" onclick="confirmReset()">Neues Spiel starten</button></div></div>
+  </div>
+ </section>
+</main>
+</div>
+<nav class="bottom-nav" id="bottomNav">
+ <button class="active" data-page="dashboard"><span>▦</span>Übersicht</button><button data-page="products"><span>◇</span>Produkte</button><button data-page="staff"><span>♙</span>Team</button><button data-page="research"><span>⌁</span>Forschung</button><button data-page="company"><span>▤</span>Firma</button>
+</nav>
+<div class="toast-wrap" id="toasts"></div>
+<div class="modal-backdrop" id="modal"><div class="modal"><h3 id="modalTitle">Bestätigen</h3><p id="modalText"></p><div class="modal-actions"><button class="btn" onclick="closeModal()">Abbrechen</button><button class="btn danger" id="modalConfirm">Bestätigen</button></div></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>'€ '+Math.floor(n).toLocaleString('de-DE');
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const productTypes=[
+ {id:'software',name:'Business-Software',base:520,cost:170,price:79,demand:1.1,desc:'Digitale Werkzeuge für Unternehmen. Solide Marge und gute Nachfrage.'},
+ {id:'device',name:'Smart Devices',base:850,cost:360,price:149,demand:.9,desc:'Elektronische Produkte für den Alltag. Höhere Produktionskosten, aber guter Umsatz.'},
+ {id:'service',name:'Cloud-Service',base:420,cost:95,price:59,demand:1.25,desc:'Ein skalierbarer Online-Service mit niedrigen laufenden Kosten.'},
+ {id:'media',name:'Digital Media',base:360,cost:80,price:39,demand:1.35,desc:'Digitale Inhalte mit großer Reichweite und günstiger Produktion.'},
+ {id:'eco',name:'Eco-Produkte',base:700,cost:270,price:119,demand:1.0,desc:'Nachhaltige Produkte. Gute Reputation und langfristige Nachfrage.'}
+];
+const roles=[
+ {id:'developer',name:'Entwickler',desc:'Verbessert Produktqualität und Innovation.',salary:95,cost:260,boost:'quality'},
+ {id:'sales',name:'Vertriebsprofi',desc:'Steigert Reichweite und tägliche Verkäufe.',salary:80,cost:220,boost:'sales'},
+ {id:'finance',name:'Finanzmanager',desc:'Senkt laufende Betriebskosten.',salary:110,cost:320,boost:'cost'},
+ {id:'designer',name:'Designer',desc:'Verbessert Produktattraktivität und Reputation.',salary:75,cost:200,boost:'rep'},
+ {id:'analyst',name:'Marktanalyst',desc:'Findet Nachfrage und erhöht die Effizienz.',salary:90,cost:280,boost:'demand'}
+];
+const researchData=[
+ {id:'analytics',name:'Marktanalyse',desc:'Bessere Daten helfen, die Nachfrage zu verstehen.',cost:850,bonus:'Verkäufe +10%',effect:'sales',value:.10},
+ {id:'automation',name:'Prozessautomatisierung',desc:'Wiederkehrende Aufgaben werden effizienter.',cost:1400,bonus:'Betriebskosten -8%',effect:'cost',value:.08},
+ {id:'branding',name:'Markenstrategie',desc:'Eine klare Marke sorgt für mehr Vertrauen.',cost:1800,bonus:'Reputation +12',effect:'rep',value:12},
+ {id:'quality',name:'Qualitätsmanagement',desc:'Verbessert die Qualität deines Produktportfolios.',cost:2300,bonus:'Produktumsatz +12%',effect:'quality',value:.12},
+ {id:'logistics',name:'Intelligente Logistik',desc:'Bessere Abläufe reduzieren Produktionskosten.',cost:3200,bonus:'Produktkosten -12%',effect:'prodCost',value:.12},
+ {id:'global',name:'Globaler Vertrieb',desc:'Erschließe neue Kundengruppen und Märkte.',cost:5200,bonus:'Nachfrage +20%',effect:'demand',value:.20},
+ {id:'ai',name:'KI-gestützte Planung',desc:'Prognosen verbessern die gesamte Firmenleistung.',cost:9000,bonus:'Alle Verkäufe +15%',effect:'sales',value:.15},
+ {id:'green',name:'Green Operations',desc:'Nachhaltige Abläufe verbessern die Marke.',cost:12500,bonus:'Reputation +25',effect:'rep',value:25},
+ {id:'platform',name:'Plattform-Ökosystem',desc:'Produkte arbeiten besser zusammen.',cost:18000,bonus:'Produktumsatz +22%',effect:'quality',value:.22}
+];
+const upgradesData=[
+ {id:'workplace',name:'Modernes Büro',desc:'Ein besseres Arbeitsumfeld steigert die Produktivität.',base:700,bonus:'Produktivität +8%',type:'productivity',value:8},
+ {id:'marketing',name:'Marketing-Kampagnen',desc:'Mehr Menschen entdecken deine Produkte.',base:900,bonus:'Nachfrage +10%',type:'demand',value:10},
+ {id:'equipment',name:'Profi-Ausstattung',desc:'Bessere Werkzeuge senken Produktionsaufwand.',base:1300,bonus:'Produktkosten -6%',type:'prodCost',value:6},
+ {id:'support',name:'Kundenservice',desc:'Zufriedene Kunden empfehlen deine Marke weiter.',base:1900,bonus:'Reputation +8 pro Ausbau',type:'rep',value:8},
+ {id:'servers',name:'Server-Infrastruktur',desc:'Mehr Kapazität für digitale Produkte.',base:2800,bonus:'Verkäufe +9%',type:'sales',value:9},
+ {id:'automation',name:'Automatisierte Abläufe',desc:'Weniger manuelle Arbeit und geringere Fixkosten.',base:4200,bonus:'Fixkosten -7%',type:'cost',value:7}
+];
+const locations=[
+ {id:'city',name:'Innenstadt-Büro',desc:'Mehr Laufkundschaft und bessere Sichtbarkeit.',cost:4500,bonus:'Nachfrage +12%',value:12},
+ {id:'campus',name:'Business-Campus',desc:'Modernes Umfeld mit starken Netzwerken.',cost:11500,bonus:'Nachfrage +22%, Reputation +10',value:22}
+];
+let state;
+function freshState(){return {cash:2600,company:'Nova Industries',industry:'tech',location:'garage',day:1,level:1,xp:0,rep:8,market:1,products:[],staff:[],research:[],upgrades:{},history:[2600],activity:[{title:'Nova Industries wurde gegründet',detail:'Dein Weg zum eigenen Imperium beginnt.',mark:'N'}],revenue:0,expenses:0,lastProfit:0,missionRewards:0,done:[],happiness:80,report:'Dein Unternehmen steht am Anfang. Entwickle ein Produkt und starte deinen ersten Geschäftstag.',totalSales:0,productSeq:1};}
+function load(){try{const raw=localStorage.getItem('businessEmpireSave');if(raw){const parsed=JSON.parse(raw);return {...freshState(),...parsed}}}catch(e){}return freshState()}
+state=load();
+function save(silent=false){localStorage.setItem('businessEmpireSave',JSON.stringify(state));if(!silent)toast('Spielstand gespeichert.');}
+function toast(msg){const el=document.createElement('div');el.className='toast';el.textContent=msg;$('toasts').appendChild(el);setTimeout(()=>el.remove(),2900)}
+function log(title,detail,mark='•'){state.activity.unshift({title,detail,mark});state.activity=state.activity.slice(0,8)}
+function xp(amount){state.xp+=amount;while(state.xp>=state.level*100){state.xp-=state.level*100;state.level++;state.rep+=2;state.cash+=state.level*180;log('Unternehmer-Level gestiegen','Du erreichst Level '+state.level+'. Bonus: '+money(state.level*180),'↑');toast('Neues Level erreicht: '+state.level)}}
+function staffCost(){return state.staff.reduce((a,id)=>a+(roles.find(r=>r.id===id)?.salary||0),0)}
+function countRole(id){return state.staff.filter(x=>x===id).length}
+function effect(type){let total=0;for(const r of researchData)if(state.research.includes(r.id)&&r.effect===type)total+=r.value;for(const u of upgradesData){let n=state.upgrades[u.id]||0;if(u.type===type)total+=n*u.value/100}if(type==='sales')total+=countRole('sales')*.06+countRole('developer')*.025;if(type==='quality')total+=countRole('developer')*.04;if(type==='demand')total+=countRole('analyst')*.05;if(type==='cost')total+=countRole('finance')*.035;if(type==='rep')total+=countRole('designer')*1.5;return total}
+function dailyEstimate(){return state.products.reduce((sum,p)=>sum+Math.max(1,p.baseDemand*(1+effect('sales')+effect('demand')+(state.rep/180)))*p.price,0)}
+function companyValue(){return state.cash+state.revenue*.35+state.products.length*550+state.staff.length*240+state.research.length*380+Object.values(state.upgrades).reduce((a,b)=>a+b,0)*180}
+function fmtShort(n){if(n>=1e6)return '€ '+(n/1e6).toFixed(2).replace('.',',')+' Mio.';if(n>=1e3)return '€ '+(n/1e3).toFixed(1).replace('.',',')+' Tsd.';return money(n)}
+const pages={dashboard:['Übersicht','Unternehmenszentrale'],company:['Unternehmen','Deine Firma verwalten'],products:['Produkte & Verkauf','Entwicklung und Vertrieb'],staff:['Mitarbeiter','Dein Team aufbauen'],research:['Forschung','Wissen schafft Wachstum'],upgrades:['Ausbau','Infrastruktur verbessern'],missions:['Aufgaben','Ziele und Meilensteine'],finance:['Finanzen','Zahlen im Überblick']};
+function go(page){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$('page-'+page).classList.add('active');document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('pageTitle').textContent=pages[page][0];$('eyebrow').textContent=pages[page][1];window.scrollTo({top:0,behavior:'smooth'});render()}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
+$('saveBtn').onclick=()=>save();
+function updateTop(){ $('topCompany').textContent=state.company}
+function renderDashboard(){
+ $('cashStat').textContent=fmtShort(state.cash);$('incomeStat').textContent=fmtShort(dailyEstimate());$('valueStat').textContent=fmtShort(companyValue());$('repStat').textContent=Math.floor(state.rep);
+ $('cashFoot').textContent=state.cash<500?'Achte auf deine Liquidität':'Dein verfügbares Kapital';
+ $('levelLabel').textContent='Level '+state.level;$('dashLevel').textContent='Level '+state.level;
+ $('xpText').textContent=state.xp+' / '+(state.level*100)+' XP';$('xpBar').style.width=(state.xp/(state.level*100)*100)+'%';
+ $('marketText').textContent=state.market.toFixed(1)+'%';$('marketBar').style.width=clamp(state.market,0,100)+'%';
+ $('dayLabel').textContent='Tag '+state.day;$('strategyText').textContent=state.products.length===0?'Entwickle dein erstes Produkt und gewinne Kunden.':state.staff.length===0?'Baue dein Team auf, um deine Verkäufe zu steigern.':'Skaliere dein Portfolio und investiere in Forschung.';
+ $('reportBox').textContent=state.report;
+ $('activityList').innerHTML=state.activity.map(a=>`<div class="activity-item"><div class="activity-mark">${esc(a.mark)}</div><div><strong>${esc(a.title)}</strong><small>${esc(a.detail)}</small></div></div>`).join('');
+ drawChart();
+}
+function drawChart(){const c=$('cashChart'),ctx=c.getContext('2d'),rect=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;c.width=rect.width*dpr;c.height=rect.height*dpr;ctx.scale(dpr,dpr);let w=rect.width,h=rect.height,vals=state.history.slice(-24);if(vals.length<2)vals=[state.cash,state.cash];let min=Math.min(...vals)*.92,max=Math.max(...vals)*1.06;if(max===min)max=min+1;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#263650';ctx.lineWidth=1;for(let i=0;i<4;i++){let y=10+i*(h-28)/3;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}let pts=vals.map((v,i)=>({x:8+i*(w-16)/(vals.length-1),y:10+(max-v)/(max-min)*(h-34)}));let g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(112,165,255,.28)');g.addColorStop(1,'rgba(112,165,255,0)');ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.lineTo(pts.at(-1).x,h-18);ctx.lineTo(pts[0].x,h-18);ctx.closePath();ctx.fillStyle=g;ctx.fill();ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle='#80adff';ctx.lineWidth=2.5;ctx.stroke();pts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,2.5,0,Math.PI*2);ctx.fillStyle='#b9d1ff';ctx.fill()})}
+function renderCompany(){
+ $('companyName').value=state.company;$('industry').value=state.industry;$('location').value=state.location;
+ $('companyMetrics').innerHTML=[['Unternehmenswert',money(companyValue())],['Unternehmer-Level','Level '+state.level],['Reputation',Math.floor(state.rep)+'/100'],['Marktanteil',state.market.toFixed(1)+'%'],['Mitarbeiter',state.staff.length],['Produkte',state.products.length]].map(x=>`<div class="progress-row"><span>${x[0]}</span><strong>${x[1]}</strong></div>`).join('');
+ $('locations').innerHTML=[{id:'garage',name:'Kleines Büro',desc:'Dein bescheidener Startpunkt.',cost:0,bonus:'Keine Zusatzkosten',value:0},...locations].map(l=>`<div class="card"><div class="panel-title"><h3>${l.name}</h3>${state.location===l.id?'<span class="tag good">AKTIV</span>':''}</div><p class="muted" style="font-size:11px;min-height:34px">${l.desc}</p><div class="progress-row"><span>Vorteil</span><strong>${l.bonus}</strong></div><button class="btn ${state.location===l.id?'':'primary'}" ${state.location===l.id?'disabled':''} onclick="buyLocation('${l.id}')">${state.location===l.id?'Aktueller Standort':l.cost?money(l.cost)+' · Wechseln':'Auswählen'}</button></div>`).join('');
+}
+function updateCompany(){let n=$('companyName').value.trim();if(!n){toast('Bitte gib einen Firmennamen ein.');return}state.company=n;state.industry=$('industry').value;state.location=$('location').value;log('Unternehmensprofil aktualisiert','Name, Branche oder Standort wurden angepasst.','B');updateTop();save(true);render();toast('Unternehmensdaten aktualisiert.')}
+function buyLocation(id){let l=locations.find(x=>x.id===id);if(!l)return;if(state.cash<l.cost){toast('Dafür reicht dein Kapital noch nicht.');return}if(!confirm(l.name+' für '+money(l.cost)+' kaufen?'))return;state.cash-=l.cost;state.location=id;state.rep+=3;log('Neuer Standort bezogen',l.name+' stärkt dein Unternehmen.','⌂');xp(35);save(true);render();toast('Standort erfolgreich gewechselt.')}
+function renderProducts(){
+ $('productType').innerHTML=productTypes.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');updateProductInfo();
+ $('productCount').textContent=state.products.length+' Produkte';
+ $('productList').innerHTML=state.products.length?state.products.map(p=>`<div class="product-row"><div class="product-art">${p.type==='software'?'S':p.type==='device'?'D':p.type==='service'?'C':p.type==='media'?'M':'E'}</div><div class="row-main"><strong>${esc(p.name)}</strong><small>${p.category} · ${p.sold.toLocaleString('de-DE')} Verkäufe insgesamt</small><div class="progress" style="margin-top:7px"><span style="width:${clamp(p.quality,0,100)}%"></span></div></div><div class="row-end"><strong>${money(p.price)}</strong><small>${money(p.cost)} Kosten / Verkauf</small><div style="margin-top:6px"><button class="btn" onclick="changePrice(${p.id})">Preis ändern</button></div></div></div>`).join(''):'<div class="empty">Du hast noch keine Produkte. Entwickle rechts dein erstes Produkt.</div>';
+ $('marketCards').innerHTML=productTypes.slice(0,3).map(p=>`<div class="card"><div class="panel-title"><h3>${p.name}</h3><span class="tag">MARKT</span></div><div class="big-number">${Math.round(p.demand*100)}%</div><div class="muted" style="font-size:10px">Basis-Nachfrage-Index</div><p class="muted" style="font-size:11px">${p.desc}</p></div>`).join('');
+}
+function updateProductInfo(){let p=productTypes.find(x=>x.id===$('productType').value)||productTypes[0];$('devCost').textContent=money(p.base);$('productPrice').value=p.price;$('productDescription').textContent=p.desc}
+$('productType').addEventListener('change',updateProductInfo);
+function createProduct(){let t=productTypes.find(x=>x.id===$('productType').value),name=$('productName').value.trim()||t.name+' '+state.productSeq,price=clamp(Number($('productPrice').value)||t.price,5,5000);if(state.products.length>=12){toast('Dein Portfolio ist voll.');return}if(state.cash<t.base){toast('Nicht genug Kapital für die Entwicklung.');return}state.cash-=t.base;state.products.push({id:state.productSeq++,name,category:t.name,type:t.id,price,cost:t.cost,baseDemand:t.demand*(1+state.level*.025),quality:60+Math.min(30,state.level*2),sold:0});state.rep+=2;state.market+=.3;log('Neues Produkt veröffentlicht',name+' ist jetzt auf dem Markt.','◇');xp(45);$('productName').value='';save(true);render();toast(name+' wurde veröffentlicht.')}
+function changePrice(id){let p=state.products.find(x=>x.id===id);if(!p)return;let val=prompt('Neuer Verkaufspreis für '+p.name+' (aktuell '+p.price+' €):',p.price);if(val===null)return;let n=Number(val);if(!Number.isFinite(n)||n<5||n>5000){toast('Bitte einen Preis zwischen 5 und 5.000 € eingeben.');return}p.price=Math.round(n);log('Preis angepasst',p.name+' kostet jetzt '+money(p.price)+'.','€');save(true);render();toast('Preis aktualisiert.')}
+function renderStaff(){
+ $('staffCount').textContent=state.staff.length;$('staffCost').textContent=money(staffCost());$('productivity').textContent=Math.round(100+effect('sales')*100+countRole('developer')*4)+'%';$('happiness').textContent=state.happiness+'%';
+ $('staffList').innerHTML=state.staff.length?roles.filter(r=>countRole(r.id)>0).map(r=>`<div class="list-row"><div class="product-art">${r.name[0]}</div><div class="row-main"><strong>${r.name} <span class="tag">x${countRole(r.id)}</span></strong><small>${r.desc}</small></div><div class="row-end"><strong>${money(r.salary)}</strong><small>pro Tag</small><div style="margin-top:5px"><button class="btn" onclick="fireStaff('${r.id}')">Entlassen</button></div></div></div>`).join(''):'<div class="empty">Noch keine Mitarbeiter. Stelle dein erstes Teammitglied ein.</div>';
+ $('hireList').innerHTML=roles.map(r=>`<div class="list-row"><div class="product-art">${r.name[0]}</div><div class="row-main"><strong>${r.name}</strong><small>${r.desc}</small><small class="positive">Gehalt: ${money(r.salary)} / Tag</small></div><div class="row-end"><button class="btn primary" onclick="hire('${r.id}')">Einstellen</button><small>${money(r.cost)} Recruiting</small></div></div>`).join('');
+}
+function hire(id){let r=roles.find(x=>x.id===id);if(state.staff.length>=18){toast('Dein Team ist aktuell auf 18 Personen begrenzt.');return}if(state.cash<r.cost){toast('Nicht genug Kapital für das Recruiting.');return}state.cash-=r.cost;state.staff.push(id);state.happiness=clamp(state.happiness+2,0,100);log('Mitarbeiter eingestellt',r.name+' verstärkt dein Team.','♙');xp(25);save(true);render();toast(r.name+' wurde eingestellt.')}
+function fireStaff(id){let i=state.staff.indexOf(id);if(i<0)return;if(!confirm('Mitarbeiter aus dem Bereich '+roles.find(r=>r.id===id).name+' entlassen?'))return;state.staff.splice(i,1);state.happiness=clamp(state.happiness-5,0,100);log('Team angepasst','Ein Mitarbeiter wurde entlassen.','−');save(true);render()}
+function renderResearch(){$('researchList').innerHTML=researchData.map(r=>{let done=state.research.includes(r.id);return `<div class="card"><div class="panel-title"><h3>${r.name}</h3>${done?'<span class="tag good">ERFORSCHT</span>':'<span class="tag">FORSCHUNG</span>'}</div><p class="muted" style="font-size:11px;min-height:48px">${r.desc}</p><div class="progress-row"><span>Effekt</span><strong class="positive">${r.bonus}</strong></div><div class="progress-row"><span>Forschungskosten</span><strong>${money(r.cost)}</strong></div><button class="btn ${done?'':'primary'}" style="width:100%" ${done?'disabled':''} onclick="research('${r.id}')">${done?'Bereits erforscht':'Jetzt erforschen'}</button></div>`}).join('')}
+function research(id){let r=researchData.find(x=>x.id===id);if(!r||state.research.includes(id))return;if(state.cash<r.cost){toast('Nicht genug Kapital.');return}state.cash-=r.cost;state.research.push(id);if(r.effect==='rep')state.rep+=r.value;log('Forschung abgeschlossen',r.name+': '+r.bonus,'⌁');xp(55);save(true);render();toast('Forschung abgeschlossen: '+r.name)}
+function renderUpgrades(){$('upgradeList').innerHTML=upgradesData.map(u=>{let n=state.upgrades[u.id]||0,cost=Math.floor(u.base*Math.pow(1.72,n));return `<div class="card"><div class="panel-title"><h3>${u.name}</h3><span class="tag">STUFE ${n}</span></div><p class="muted" style="font-size:11px;min-height:48px">${u.desc}</p><div class="progress-row"><span>Auswirkung pro Stufe</span><strong class="positive">${u.bonus}</strong></div><div class="progress-row"><span>Nächste Stufe</span><strong>${money(cost)}</strong></div><button class="btn primary" style="width:100%" onclick="upgrade('${u.id}')">Ausbauen</button></div>`}).join('')}
+function upgrade(id){let u=upgradesData.find(x=>x.id===id),n=state.upgrades[id]||0,cost=Math.floor(u.base*Math.pow(1.72,n));if(state.cash<cost){toast('Nicht genug Kapital für diesen Ausbau.');return}state.cash-=cost;state.upgrades[id]=n+1;if(u.type==='rep')state.rep+=u.value;log('Infrastruktur ausgebaut',u.name+' erreicht Stufe '+(n+1)+'.','↗');xp(30);save(true);render();toast(u.name+' wurde verbessert.')}
+function missionData(){return [
+ {id:'first',title:'Der erste Schritt',desc:'Veröffentliche dein erstes Produkt.',goal:()=>state.products.length>=1,progress:()=>Math.min(1,state.products.length),target:'1 Produkt',reward:450},
+ {id:'team',title:'Gemeinsam stärker',desc:'Stelle drei Mitarbeiter ein.',goal:()=>state.staff.length>=3,progress:()=>Math.min(3,state.staff.length),target:'3 Mitarbeiter',reward:800},
+ {id:'portfolio',title:'Sortiment erweitern',desc:'Veröffentliche drei verschiedene Produkte.',goal:()=>state.products.length>=3,progress:()=>Math.min(3,state.products.length),target:'3 Produkte',reward:1100},
+ {id:'research',title:'Wissensvorsprung',desc:'Schließe zwei Forschungsprojekte ab.',goal:()=>state.research.length>=2,progress:()=>Math.min(2,state.research.length),target:'2 Forschungen',reward:1300},
+ {id:'cash',title:'Solides Fundament',desc:'Erreiche einen Kontostand von 10.000 €.',goal:()=>state.cash>=10000,progress:()=>Math.min(10000,state.cash),target:'10.000 € Kontostand',reward:1700},
+ {id:'rep',title:'Guter Ruf',desc:'Erreiche 35 Reputationspunkte.',goal:()=>state.rep>=35,progress:()=>Math.min(35,state.rep),target:'35 Reputation',reward:1800},
+ {id:'sales',title:'Verkaufsmaschine',desc:'Verkaufe insgesamt 500 Einheiten.',goal:()=>state.totalSales>=500,progress:()=>Math.min(500,state.totalSales),target:'500 Verkäufe',reward:2500},
+ {id:'level',title:'Wachstumskurs',desc:'Erreiche Unternehmer-Level 5.',goal:()=>state.level>=5,progress:()=>Math.min(5,state.level),target:'Level 5',reward:3500},
+ {id:'empire',title:'Ein echtes Imperium',desc:'Erreiche einen Unternehmenswert von 100.000 €.',goal:()=>companyValue()>=100000,progress:()=>Math.min(100000,companyValue()),target:'100.000 € Wert',reward:7500}
+ ]}
+function renderMissions(){let ms=missionData();$('missionDone').textContent=state.done.length;$('missionRewards').textContent=money(state.missionRewards);$('missionLevel').textContent=state.level;$('missionDays').textContent=state.day;$('missionList').innerHTML=ms.map(m=>{let done=state.done.includes(m.id),v=m.progress(),pct=clamp(v/(m.id==='cash'?10000:m.id==='rep'?35:m.id==='sales'?500:m.id==='level'?5:m.id==='empire'?100000:m.id==='team'?3:m.id==='portfolio'?3:m.id==='research'?2:1)*100,0,100);return `<div class="mission"><div class="mission-top"><div><strong>${m.title}</strong><p>${m.desc}</p></div><span class="tag ${done?'good':'warn'}">${done?'ERLEDIGT':'+'+money(m.reward)}</span></div><div class="progress-row"><span>${m.target}</span><strong>${m.id==='cash'||m.id==='empire'?money(v):Math.floor(v).toLocaleString('de-DE')}</strong></div><div class="progress"><span style="width:${pct}%"></span></div>${done?'':m.goal()?`<div class="actions"><button class="btn green" onclick="claimMission('${m.id}')">Belohnung abholen</button></div>`:''}</div>`}).join('')}
+function claimMission(id){let m=missionData().find(x=>x.id===id);if(!m||state.done.includes(id)||!m.goal())return;state.done.push(id);state.cash+=m.reward;state.missionRewards+=m.reward;xp(40);log('Aufgabe abgeschlossen',m.title+' · Belohnung '+money(m.reward),'✓');save(true);render();toast('Belohnung erhalten: '+money(m.reward))}
+function renderFinance(){$('totalRevenue').textContent=fmtShort(state.revenue);$('totalExpenses').textContent=fmtShort(state.expenses);$('netProfit').textContent=fmtShort(state.revenue-state.expenses);$('lastProfit').textContent=fmtShort(state.lastProfit);$('financeTable').innerHTML=[['Aktueller Kontostand',money(state.cash)],['Gesamtumsatz',money(state.revenue)],['Produktionskosten',money(state.expenses*0.55)],['Personalkosten & Fixkosten',money(state.expenses*.45)],['Nettogewinn',money(state.revenue-state.expenses)],['Unternehmenswert',money(companyValue())],['Verkäufe insgesamt',state.totalSales.toLocaleString('de-DE')],['Spieltage',state.day]].map(x=>`<tr><td>${x[0]}</td><td style="text-align:right;font-weight:800">${x[1]}</td></tr>`).join('')}
+function render(){updateTop();renderDashboard();renderCompany();renderProducts();renderStaff();renderResearch();renderUpgrades();renderMissions();renderFinance()}
+function advanceDay(){
+ let gross=0,costs=0,units=0;let demandBoost=1+effect('sales')+effect('demand')+state.rep/220+(state.location==='city'?.12:state.location==='campus'?.22:0);
+ state.products.forEach(p=>{let priceFactor=clamp(1.25-(p.price/(p.cost*2.7)),.35,1.3);let sold=Math.max(0,Math.floor(p.baseDemand*demandBoost*priceFactor*(.75+Math.random()*.5)*(1+p.quality/300)));let unitCost=p.cost*(1-effect('prodCost'));gross+=sold*p.price;costs+=sold*unitCost;p.sold+=sold;units+=sold});
+ let payroll=staffCost(),fixed=180*(state.location==='city'?1.5:state.location==='campus'?2.1:1)*(1-effect('cost'));let totalCost=costs+payroll+fixed;let profit=gross-totalCost;
+ state.cash+=profit;state.revenue+=gross;state.expenses+=totalCost;state.lastProfit=profit;state.totalSales+=units;state.day++;state.market=clamp(state.market+units*.006+state.products.length*.025,0,85);
+ if(profit>0){state.rep=clamp(state.rep+(profit>1000?1.2:.4),0,100);state.happiness=clamp(state.happiness+1,35,100);xp(Math.max(8,Math.floor(profit/180)+units*.15))}else{state.rep=clamp(state.rep-.7,0,100);state.happiness=clamp(state.happiness-3,20,100);xp(5)}
+ // Small market events add variety without making the game depend on real time.
+ let event='';
+ if(Math.random()<.22){let events=[['Markttrend','Ein aktueller Trend erhöht die Nachfrage.'],['Kundenfeedback','Kundenfeedback hilft dir, dein Angebot zu verbessern.'],['Wettbewerbsdruck','Neue Konkurrenz macht den Markt etwas schwieriger.'],['Branchenbericht','Deine Branche steht diese Woche im Fokus.']];let e=events[Math.floor(Math.random()*events.length)];event=e[0]+': '+e[1];if(e[0]==='Markttrend')state.rep=clamp(state.rep+1,0,100);if(e[0]==='Wettbewerbsdruck')state.market=Math.max(0,state.market-.2)}
+ state.history.push(state.cash);state.history=state.history.slice(-24);
+ state.report=`Tag ${state.day-1} abgeschlossen. Umsatz: ${money(gross)}. Ausgaben: ${money(totalCost)}. ${profit>=0?'Gewinn':'Verlust'}: ${money(Math.abs(profit))}. Verkäufe: ${units.toLocaleString('de-DE')} Einheiten.${event?' '+event:''}`;
+ log('Tagesabschluss · '+(profit>=0?'Gewinn':'Verlust'),money(gross)+' Umsatz · '+money(totalCost)+' Kosten · '+units+' Verkäufe',profit>=0?'↗':'↘');if(event)log(event,'Ein Ereignis beeinflusst deinen Markt.','!');
+ if(state.cash<0)state.report+=' Dein Kontostand ist negativ. Reduziere Kosten oder erhöhe deine Verkäufe.';
+ save(true);render();toast('Tag abgeschlossen: '+(profit>=0?'+':'−')+money(Math.abs(profit)));
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function confirmReset(){openModal('Neues Spiel starten','Möchtest du wirklich von vorne anfangen? Dein aktueller Spielstand wird überschrieben.',()=>{state=freshState();save(true);closeModal();go('dashboard');toast('Ein neues Unternehmen wurde gegründet.')})}
+function openModal(title,text,fn){$('modalTitle').textContent=title;$('modalText').textContent=text;$('modal').classList.add('open');$('modalConfirm').onclick=fn}
+function closeModal(){$('modal').classList.remove('open')}
+function exportSave(){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='business-empire-save.json';a.click();URL.revokeObjectURL(url);toast('Spielstand exportiert.')}
+function importSave(e){let f=e.target.files[0];if(!f)return;let reader=new FileReader();reader.onload=()=>{try{let data=JSON.parse(reader.result);if(typeof data.cash!=='number'||!Array.isArray(data.products))throw Error();state={...freshState(),...data};save(true);render();toast('Spielstand importiert.')}catch(err){toast('Die Datei ist kein gültiger Spielstand.')}};reader.readAsText(f);e.target.value=''}
+window.addEventListener('resize',()=>{if($('page-dashboard').classList.contains('active'))drawChart()});
+render();save(true);
+</script>
+</body>
+</html>
